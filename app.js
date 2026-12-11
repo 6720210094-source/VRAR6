@@ -1,64 +1,99 @@
 const scene = document.querySelector('a-scene');
 const catTarget = document.querySelector('#cat-target');
 const itemTarget = document.querySelector('#item-target');
+const sceneTarget = document.querySelector('#scene-target');
+
 const catMotion = document.querySelector('#cat-motion');
 const powerRing = document.querySelector('#power-ring');
+const catFish = document.querySelector('#cat-fish');
+const catForest = document.querySelector('#cat-forest');
+
 const catStatus = document.querySelector('#cat-status');
 const itemStatus = document.querySelector('#item-status');
+const sceneStatus = document.querySelector('#scene-status');
 const message = document.querySelector('#message');
 
-const demoMode = new URLSearchParams(location.search).has('demo');
-// เก็บสถานะการ์ดแยกกัน ทำให้ส่องใบไหนก่อนก็ได้
-const state = { catSeen: false, itemSeen: false };
-let powered = false;
+// เก็บสถานะการมองเห็นการ์ดทั้ง 3 ใบ
+const state = {
+  catSeen: false,
+  itemSeen: false,
+  sceneSeen: false
+};
 
+// เงื่อนไขแมวได้พลัง (เห็นแมว + เห็นการ์ดปลา)
 function shouldPowerCat() {
   return state.catSeen && state.itemSeen;
 }
 
+// เงื่อนไขแมวอยู่ในดงป่า (เห็นแมว + เห็นการ์ดฉากป่า)
+function shouldShowForest() {
+  return state.catSeen && state.sceneSeen;
+}
+
 function render() {
-  // หน้าเดโม (?demo) ใช้เงื่อนไขที่เตรียมไว้ URL ปกติเรียก shouldPowerCat() ที่นิสิตเติม
-  const nextPowered = demoMode ? state.catSeen && state.itemSeen : shouldPowerCat();
+  const powered = shouldPowerCat();
+  const inForest = shouldShowForest();
+  const eatingInForest = state.catSeen && state.itemSeen && state.sceneSeen;
+
+  // อัปเดตข้อความสถานะด้านบนสุด
   catStatus.textContent = state.catSeen ? 'พบแล้ว' : 'ยังไม่พบ';
   itemStatus.textContent = state.itemSeen ? 'พบแล้ว' : 'ยังไม่พบ';
+  sceneStatus.textContent = state.sceneSeen ? 'พบแล้ว' : 'ยังไม่พบ';
 
-  if (nextPowered !== powered) {
-    powered = nextPowered;
-    powerRing.setAttribute('visible', powered);
-    message.classList.toggle('powered', powered);
+  // แสดง/ซ่อน วงแหวนพลัง และ ปลาตรงหน้าแมว
+  powerRing.setAttribute('visible', powered);
+  catFish.setAttribute('visible', powered);
 
-    if (powered) {
-      catMotion.setAttribute('animation__power', {
-        property: 'position', from: '0 0 0', to: '0 0.12 0',
-        dur: 420, dir: 'alternate', loop: true, easing: 'easeInOutSine'
-      });
-    } else {
-      catMotion.removeAttribute('animation__power');
-      catMotion.setAttribute('position', '0 0 0');
-    }
+  // แสดง/ซ่อน ฉากดงป่ารอบตัวแมว
+  catForest.setAttribute('visible', inForest);
+
+  // ท่าทางขยับตัวของแมว
+  if (eatingInForest) {
+    // กินปลาในดงป่า: แมวกระโดดดีใจเร็วขึ้นและสูงขึ้น
+    catMotion.setAttribute('animation__power', {
+      property: 'position', from: '0 0 0', to: '0 0.16 0',
+      dur: 300, dir: 'alternate', loop: true, easing: 'easeInOutSine'
+    });
+  } else if (powered) {
+    // เจอปลาอย่างเดียว: แมวลอยขึ้นลงปกติ
+    catMotion.setAttribute('animation__power', {
+      property: 'position', from: '0 0 0', to: '0 0.12 0',
+      dur: 420, dir: 'alternate', loop: true, easing: 'easeInOutSine'
+    });
+  } else {
+    // ไม่มีปลา: หยุดลอยและกลับตำแหน่งเดิม
+    catMotion.removeAttribute('animation__power');
+    catMotion.setAttribute('position', '0 0 0');
   }
 
-  if (powered) {
-    message.textContent = 'แมวได้พลังแล้ว!';
-  } else if (state.catSeen && state.itemSeen) {
-    message.textContent = 'พบทั้งสองใบแล้ว · เติม TODO ให้แมวตอบสนอง';
+  // อัปเดตข้อความแจ้งเตือนตามสถานะทั้ง 3 การ์ด
+  message.classList.toggle('powered', powered || eatingInForest);
+
+  if (eatingInForest) {
+    message.textContent = 'แมวกินปลาอยู่ในดงป่าอย่างมีความสุข! 🐟🌲';
+  } else if (powered) {
+    message.textContent = 'แมวได้พลังกินปลาแล้ว! · ลองส่องการ์ดดงป่าเพิ่ม';
+  } else if (inForest) {
+    message.textContent = 'แมวเข้ามาอยู่ในดงป่าแล้ว! · ขยับการ์ดปลาเข้ากล้อง';
   } else if (state.catSeen) {
-    message.textContent = 'แมวรอไอเท็ม · ขยับการ์ดไอเท็มเข้ากล้อง';
+    message.textContent = 'แมวรอไอเท็ม · ขยับการ์ดปลาหรือดงป่าเข้ากล้อง';
+  } else if (state.itemSeen && state.sceneSeen) {
+    message.textContent = 'พบปลาและดงป่าแล้ว · ขยับการ์ดแมวเข้ากล้อง';
   } else if (state.itemSeen) {
-    message.textContent = 'พบไอเท็ม · ขยับการ์ดแมวเข้ากล้อง';
+    message.textContent = 'พบการ์ดปลา · ขยับการ์ดแมวเข้ากล้อง';
+  } else if (state.sceneSeen) {
+    message.textContent = 'พบการ์ดดงป่า · ขยับการ์ดแมวเข้ากล้อง';
   } else {
-    message.textContent = 'ส่องการ์ดแมวหรือการ์ดไอเท็ม';
+    message.textContent = 'ส่องการ์ดแมว การ์ดปลา หรือการ์ดดงป่า';
   }
 }
 
-// key ระบุว่าจะอัปเดต catSeen หรือ itemSeen ตามการ์ดที่ส่งเข้ามา
+// ฟังก์ชันติดตามการเข้า-ออกเฟรมของแต่ละการ์ด
 function watchTarget(target, key) {
-  // พบการ์ดใบนี้ ให้ตั้งสถานะเป็น true แล้วตรวจเงื่อนไขทั้งคู่อีกครั้ง
   target.addEventListener('targetFound', () => {
     state[key] = true;
     render();
   });
-  // ติดตามการ์ดใบนี้ไม่ได้แล้ว ให้ตั้งสถานะเป็น false แล้วอัปเดตหน้าจอและพลังของแมว
   target.addEventListener('targetLost', () => {
     state[key] = false;
     render();
@@ -67,10 +102,5 @@ function watchTarget(target, key) {
 
 watchTarget(catTarget, 'catSeen');
 watchTarget(itemTarget, 'itemSeen');
+watchTarget(sceneTarget, 'sceneSeen');
 scene.addEventListener('arReady', render);
-scene.addEventListener('arError', () => {
-  message.textContent = 'เปิด AR ไม่ได้ · ตรวจสิทธิ์กล้องและพาธไฟล์ .mind';
-});
-if (!window.isSecureContext) {
-  message.textContent = 'เปิดผ่านลิงก์ HTTPS ของ GitHub Pages เพื่อใช้กล้อง';
-}

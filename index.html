@@ -34,8 +34,14 @@
     <a-light type="ambient" intensity="0.7"></a-light>
     <a-light type="directional" intensity="1.2" position="0.5 1 1.5"></a-light>
 
-    <!-- targetIndex: 0 การ์ดแมว (cat-card.png) -->
-    <a-entity id="cat-target" mindar-image-target="targetIndex: 0">
+    <!-- targetIndex: 0 การ์ดฉากป่า (AR SCENE CARD / marker3.jpeg) -->
+    <a-entity id="scene-target" mindar-image-target="targetIndex: 0">
+      <a-icosahedron radius="0.14" position="0 0 0.14"
+                     material="shader: flat; color: #e86f3a"></a-icosahedron>
+    </a-entity>
+
+    <!-- targetIndex: 1 การ์ดแมว (AR CAT CARD / cat-card.png) -->
+    <a-entity id="cat-target" mindar-image-target="targetIndex: 1">
       <a-entity id="cat-motion">
         <a-gltf-model src="#cat-model" position="0 -0.3 0" scale="0.5 0.5 0.5"
                       animation-mixer="clip: idle; loop: repeat"></a-gltf-model>
@@ -52,27 +58,18 @@
 
       <!-- ฉากดงป่าฤดูใบไม้ร่วงรอบตัวแมว (แสดงเมื่อส่องเจอการ์ดป่า marker3.jpeg ร่วมกับแมว) -->
       <a-entity id="cat-forest" visible="false">
-        <!-- พื้นดินสีใบไม้ร่วง -->
         <a-circle radius="0.6" position="0 -0.32 0" rotation="-90 0 0" color="#b85d19"></a-circle>
-        <!-- ต้นไม้ซ้าย -->
         <a-cylinder radius="0.03" height="0.35" position="-0.38 -0.15 -0.1" color="#4a2e1b"></a-cylinder>
         <a-cone radius-bottom="0.18" radius-top="0" height="0.35" position="-0.38 0.12 -0.1" color="#e86f3a"></a-cone>
-        <!-- ต้นไม้ขวา -->
         <a-cylinder radius="0.03" height="0.35" position="0.38 -0.15 -0.1" color="#4a2e1b"></a-cylinder>
         <a-cone radius-bottom="0.18" radius-top="0" height="0.35" position="0.38 0.12 -0.1" color="#d9822b"></a-cone>
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 1 การ์ดไอเท็มปลา (item-card.png) -->
-    <a-entity id="item-target" mindar-image-target="targetIndex: 1">
+    <!-- targetIndex: 2 การ์ดไอเท็มปลา (FISH ITEM / item-card.png) -->
+    <a-entity id="item-target" mindar-image-target="targetIndex: 2">
       <a-octahedron radius="0.12" position="0 0 0.12"
                     material="shader: flat; color: #ffb547"></a-octahedron>
-    </a-entity>
-
-    <!-- targetIndex: 2 การ์ดฉากป่า (marker3.jpeg) -->
-    <a-entity id="scene-target" mindar-image-target="targetIndex: 2">
-      <a-icosahedron radius="0.14" position="0 0 0.14"
-                     material="shader: flat; color: #e86f3a"></a-icosahedron>
     </a-entity>
   </a-scene>
 
